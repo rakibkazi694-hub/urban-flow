@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>UrbanFlow | CCH Route Optimizer</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        :root {
+            --bg: #081321;
+            --panel: #112239;
+            --line: #29415b;
+            --txt: #eaf2ff;
+            --muted: #9bb0c8;
+            --cyan: #4de1d2;
+            --blue: #68a8ff;
+            --green: #73e2a6
+        }
+
+        * {
+            box-sizing: border-box 
+        }
+
+        body {
+            margin: 0;
+            background: linear-gradient(130deg, #122b45, #07111e 55%);
+            color: var(--txt);
+            font: 14px Segoe UI, Arial
+        }
+
+        header {
+            height: 70px;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #091727;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .brand {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 1px
+        }
+
+        .brand small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 400;
+            letter-spacing: 2px
+        }
+
+        .pill {
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 7px 11px;
+            color: var(--cyan);
+            font-size: 11px
+        }
+
+        main {
+            max-width: 1500px;
+            margin: auto;
+            padding: 18px;
+            display: grid;
+            grid-template-columns: 300px 1fr 290px;
+            gap: 15px
+        }
+
+        .panel {
+            background: linear-gradient(160deg, #142943, #0e1b2d);
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            overflow: hidden
+        }
+
+        .head {
+            padding: 15px 17px;
+            border-bottom: 1px solid var(--line);
+            font-weight: 700
+        }
+
+        .body {
+            padding: 16px
+        }
+
+        label {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 14px 0 6px
+        }
+
+        select {
+            width: 100%;
+            padding: 11px;
+            background: #09192a;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            color: var(--txt)
+        }
+
+        input {
+            width: 100%;
+            accent-color: var(--cyan)
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: 0;
+            border-radius: 9px;
+            background: linear-gradient(90deg, #45d9ca, #6aa8ff);
+            font-weight: 800;
+            color: #061526;
+            cursor: pointer;
+            margin-top: 16px
+        }
+
+        .note {
+            font-size: 11px;
+            line-height: 1.6;
+            color: var(--muted);
+            margin-top: 12px
+        }
+
+        .phase {
+            display: flex;
+            gap: 5px;
+            margin-top: 14px
+        }
+
+        .phase span {
+            flex: 1;
+            text-align: center;
+            font-size: 9px;
+            padding: 7px 2px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            color: var(--muted)
+        }
+
+        .phase .on {
+            color: var(--cyan);
+            border-color: var(--cyan)
+        }
+
+        .mapbox {
+            min-height: 650px;
+            display: flex;
+            flex-direction: column
+        }
+
+        .maphead {
+            padding: 13px 16px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between
+        }
+
+        #map {
+            height: 590px;
+            flex: 1;
+            min-height: 480px;
+            background: #0b1725
+        }
+
+        .foot {
+            padding: 9px 13px;
+            color: var(--muted);
+            font-size: 10px
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px
+        }
+
+        .stat {
+            background: #091a2b;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 11px
+        }
+
+        .stat span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            text-transform: uppercase
+        }
+
+        .stat b {
+            display: block;
+            font-size: 21px;
+            margin-top: 4px
+        }
+
+        .stat small {
+            color: var(--cyan)
+        }
+
+        .card {
+            margin-top: 12px;
+            padding: 12px;
+            background: #091a2b;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            font-size: 12px;
+            line-height: 1.6
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #20364d;
+            padding: 8px 0;
+            color: #bdcde0;
+            font-size: 11px
+        }
+
+        .row b {
+            color: var(--txt)
+        }
+
+        #status {
+            color: var(--green);
+            font-size: 11px;
+            margin-top: 9px;
+            min-height: 18px
+        }
+
+        @media(max-width:1050px) {
+            main {
+                grid-template-columns: 280px 1fr
+            }
+
+            .right {
+                grid-column: 1/-1;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px
+            }
+        }
+
+        @media(max-width:700px) {
+            main {
+                display: flex;
+                flex-direction: column;
+                padding: 10px
+            }
+
+            #map {
+                height: 420px
+            }
+
+            .mapbox {
+                order: 2
+            }
+
+            .right {
+                display: flex;
+                flex-direction: column
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="brand">URBANFLOW<small>CITY TRAFFIC ROUTE OPTIMIZER</small></div>
+        <div class="pill">● CCH ENGINE · SIMULATED DHAKA NETWORK</div>
+    </header>
+    <main>
+        <section class="panel">
+            <div class="head">Route configuration</div>
+            <div class="body"><label>Starting location</label><select
+                    id="src"></select><label>Destination</label><select id="dst"></select><label>Traffic congestion <b
+                        id="tv">35%</b></label><input id="traffic" type="range" min="0" max="100"
+                    value="35"><label>Optimization objective</label><select id="objective">
+                    <option value="time">Fastest route · travel time</option>
+                    <option value="distance">Shortest route · distance</option>
+                </select><button id="go">CALCULATE OPTIMAL ROUTE ↗</button>
+                <div id="status">Ready — choose two locations.</div>
+                <div class="phase"><span id="p1" class="on">1 PREPROCESS</span><span id="p2">2 CUSTOMIZE</span><span
+                        id="p3">3 QUERY</span></div>
+                <p class="note">CCH separates one-time topology preprocessing from metric customization and fast route
+                    queries. Traffic is simulated; this is not a live traffic feed.</p>
+                <p class="note">The road graph is a small illustrative Dhaka-like sample, not a complete street map.</p>
+            </div>
+        </section>
+        <section class="panel mapbox">
+            <div class="maphead"><b>Interactive road network</b><span class="note" style="margin:0">OpenStreetMap</span>
+            </div>
+            <div id="map"></div>
+            <div class="foot">© OpenStreetMap contributors · Amber = demo road links · Cyan = selected route</div>
+        </section>
+        <aside class="right">
+            <section class="panel">
+                <div class="head">Route analytics</div>
+                <div class="body">
+                    <div class="stats">
+                        <div class="stat"><span>Travel time</span><b id="time">—</b><small>minutes</small></div>
+                        <div class="stat"><span>Distance</span><b id="dist">—</b><small>kilometers</small></div>
+                        <div class="stat"><span>CCH query</span><b id="ms">—</b><small>milliseconds</small></div>
+                        <div class="stat"><span>Visited</span><b id="visited">—</b><small>hierarchy nodes</small></div>
+                    </div>
+                    <div class="card"><b>Recommended route</b>
+                        <div id="route">No route calculated.</div>
+                    </div>
+                    <div class="row"><span>Dijkstra baseline</span><b id="base">—</b></div>
+                    <div class="row"><span>Correctness check</span><b id="verify">Waiting</b></div>
+                    <div class="row"><span>Hierarchy vertices</span><b id="count">—</b></div>
+                </div>
+            </section>
+            <section class="panel">
+                <div class="head">Algorithm engine</div>
+                <div class="body">
+                    <div class="card"><b>Customizable Contraction Hierarchies</b><br>① Topology-only preprocessing<br>②
+                        Directed metric customization<br>③ Bidirectional upward query<br>④ Shortcut path unpacking</div>
+                    <div class="row"><span>Graph</span><b>Directed</b></div>
+                    <div class="row"><span>Weights</span><b id="weight">Travel time</b></div>
+                    <div class="row"><span>Traffic data</span><b>Simulated</b></div><button id="test"
+                        style="background:#1d3854;color:#eaf2ff;border:1px solid #365574">RUN ALL-PAIRS CHECKS</button>
+                    <div class="note" id="testresult">Compares CCH costs with Dijkstra for every ordered pair in this
+                        demo graph.</div>
+                </div>
+            </section>
+        </aside>
+    </main>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Educational CCH implementation. Road links are directed; reverse travel is a separate arc.
+        const V = [['Uttara', 23.8759, 90.3795], ['Airport', 23.851, 90.405], ['Khilkhet', 23.83, 90.425], ['Banani', 23.7937, 90.4066], ['Gulshan', 23.7925, 90.415], ['Mohakhali', 23.7808, 90.4], ['Farmgate', 23.7578, 90.389], ['Tejgaon', 23.7639, 90.404], ['Shahbagh', 23.7389, 90.395], ['Dhanmondi', 23.7465, 90.3762], ['Karwan Bazar', 23.751, 90.397], ['Motijheel', 23.733, 90.417], ['Paltan', 23.736, 90.412], ['Lalbagh', 23.718, 90.388], ['Jatrabari', 23.7104, 90.43], ['Mirpur 10', 23.8067, 90.3686], ['Mirpur 1', 23.7947, 90.353], ['Savar Link', 23.835, 90.35]];
+        const E = [[0, 1, 3.8, 50], [1, 0, 3.8, 45], [1, 2, 3, 45], [2, 1, 3, 40], [2, 3, 4.2, 40], [3, 2, 4.2, 35], [3, 4, 1.2, 25], [4, 3, 1.2, 25], [3, 5, 2, 35], [5, 3, 2, 30], [5, 6, 3.5, 30], [6, 5, 3.5, 30], [6, 7, 1.8, 25], [7, 6, 1.8, 25], [7, 4, 2.5, 30], [4, 7, 2.5, 30], [6, 8, 2.7, 25], [8, 6, 2.7, 25], [8, 9, 2, 25], [9, 8, 2, 25], [8, 12, 2.2, 25], [12, 8, 2.2, 25], [12, 11, 1.6, 25], [11, 12, 1.6, 25], [11, 14, 4, 35], [14, 11, 4, 30], [9, 13, 3.1, 25], [13, 9, 3.1, 25], [13, 14, 4, 30], [14, 13, 4, 25], [5, 15, 4, 35], [15, 5, 4, 30], [15, 16, 2.5, 30], [16, 15, 2.5, 30], [16, 17, 5, 40], [17, 16, 5, 35], [17, 0, 6, 45], [0, 17, 6, 40], [15, 3, 4, 35], [3, 15, 4, 30], [7, 10, 1.4, 25], [10, 7, 1.4, 25], [10, 8, 1.8, 25], [8, 10, 1.8, 25], [10, 12, 2, 25], [12, 10, 2, 25], [4, 2, 4, 35], [2, 4, 4, 30]];
+        const n = V.length, INF = 1e20, K = (a, b) => a + ',' + b; let H, M, lines, routeLines; const map = L.map('map').setView([23.775, 90.395], 12); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map); lines = L.layerGroup().addTo(map); routeLines = L.layerGroup().addTo(map);
+        function prep() { let A = Array.from({ length: n }, () => new Set()); E.forEach(([u, v]) => { A[u].add(v); A[v].add(u) }); let active = Array(n).fill(true), order = []; for (let k = 0; k < n; k++) { let x = -1, min = 1e9; for (let v = 0; v < n; v++)if (active[v]) { let d = [...A[v]].filter(z => active[z]).length; if (d < min) { min = d; x = v } } let higher = [...A[x]].filter(z => active[z] && z !== x); for (let i = 0; i < higher.length; i++)for (let j = i + 1; j < higher.length; j++) { A[higher[i]].add(higher[j]); A[higher[j]].add(higher[i]) } active[x] = false; order.push(x) } let rank = []; order.forEach((v, i) => rank[v] = i); return { A, order, rank } }
+        function customize(obj, t) { let w = new Map(), mid = new Map(); for (let u = 0; u < n; u++)for (let v of H.A[u]) w.set(K(u, v), INF); for (let [u, v, d, s] of E) { let congestion = 1 + t / 100 * 1.65, eff = Math.max(7, s / congestion), c = obj === 'distance' ? d : 60 * d / eff; w.set(K(u, v), Math.min(w.get(K(u, v)) ?? INF, c)) } for (let x of H.order) { let hi = [...H.A[x]].filter(v => H.rank[v] > H.rank[x]); for (let i = 0; i < hi.length; i++)for (let j = i + 1; j < hi.length; j++) { let u = hi[i], v = hi[j], a = w.get(K(u, x)), b = w.get(K(x, v)); if (a + b < (w.get(K(u, v)) ?? INF)) { w.set(K(u, v), a + b); mid.set(K(u, v), x) } a = w.get(K(v, x)); b = w.get(K(x, u)); if (a + b < (w.get(K(v, u)) ?? INF)) { w.set(K(v, u), a + b); mid.set(K(v, u), x) } } } return { w, mid } }
+        function up(s, rev) { let d = Array(n).fill(INF), p = Array(n).fill(-1), done = Array(n).fill(false), visited = 0; d[s] = 0; for (let z = 0; z < n; z++) { let u = -1, best = INF; for (let i = 0; i < n; i++)if (!done[i] && d[i] < best) { best = d[i]; u = i } if (u < 0) break; done[u] = true; visited++; for (let v of H.A[u]) if (H.rank[v] > H.rank[u]) { let c = rev ? M.w.get(K(v, u)) : M.w.get(K(u, v)); if (c < INF && d[u] + c < d[v]) { d[v] = d[u] + c; p[v] = u } } } return { d, p, visited } }
+        function unpack(u, v, out) { let x = M.mid.get(K(u, v)); if (x === undefined) { out.push(v); return } unpack(u, x, out); unpack(x, v, out) }
+        function cch(s, t) { let st = performance.now(), f = up(s, false), b = up(t, true), meet = -1, best = INF; for (let i = 0; i < n; i++)if (f.d[i] + b.d[i] < best) { best = f.d[i] + b.d[i]; meet = i } let ms = performance.now() - st; if (best >= INF) return { cost: INF, path: null, ms, visited: f.visited + b.visited }; let p = [], x = meet; while (x !== -1) { p.push(x); if (x === s) break; x = f.p[x] } if (p[p.length - 1] !== s) return { cost: INF, path: null, ms, visited: f.visited + b.visited }; p.reverse(); x = meet; while (x !== t) { x = b.p[x]; if (x < 0) return { cost: INF, path: null, ms, visited: f.visited + b.visited }; p.push(x) } let full = [p[0]]; for (let i = 1; i < p.length; i++)unpack(p[i - 1], p[i], full); return { cost: best, path: full, ms, visited: f.visited + b.visited } }
+        function dij(s, t, obj, traffic) { let d = Array(n).fill(INF), p = Array(n).fill(-1), used = Array(n).fill(false), w = new Map(); for (let [u, v, len, sp] of E) { let c = obj === 'distance' ? len : 60 * len / Math.max(7, sp / (1 + traffic / 100 * 1.65)); w.set(K(u, v), Math.min(w.get(K(u, v)) ?? INF, c)) } d[s] = 0; for (let z = 0; z < n; z++) { let u = -1, b = INF; for (let i = 0; i < n; i++)if (!used[i] && d[i] < b) { b = d[i]; u = i } if (u < 0) break; used[u] = true; for (let [a, v] of E) if (a === u && d[u] + w.get(K(a, v)) < d[v]) { d[v] = d[u] + w.get(K(a, v)); p[v] = u } } if (d[t] >= INF) return { cost: INF, path: null }; let path = []; for (let x = t; x !== -1; x = p[x])path.push(x); path.reverse(); return { cost: d[t], path } }
+        function phase(i) { [1, 2, 3].forEach(x => document.getElementById('p' + x).classList.toggle('on', x === i)) } function fmt(x) { return x >= INF ? '—' : x.toFixed(2) } function draw() { lines.clearLayers(); routeLines.clearLayers(); E.forEach(([u, v]) => L.polyline([[V[u][1], V[u][2]], [V[v][1], V[v][2]]], { color: '#d69b4b', weight: 3, opacity: .45 }).addTo(lines)); V.forEach((v, i) => L.circleMarker([v[1], v[2]], { radius: 5, color: '#68a8ff', fillColor: '#68a8ff', fillOpacity: 1 }).bindTooltip(v[0]).addTo(lines)) }
+        function calculate() { let s = +src.value, t = +dst.value, obj = objective.value, traffic = +document.getElementById('traffic').value; if (s === t) { status.textContent = 'Select two different locations.'; return } status.textContent = 'Customizing metric and querying CCH…'; phase(2); M = customize(obj, traffic); phase(3); let r = cch(s, t), d = dij(s, t, obj, traffic), ok = Math.abs(r.cost - d.cost) < 1e-7; time.textContent = obj === 'time' ? fmt(r.cost) : '—'; dist.textContent = obj === 'distance' ? fmt(r.cost) : fmt(pathDistance(r.path)); if (obj === 'time') dist.textContent = fmt(pathDistance(r.path)); ms.textContent = r.ms.toFixed(3); visited.textContent = r.visited; route.textContent = r.path ? r.path.map(i => V[i][0]).join(' → ') : 'No directed route found.'; base.textContent = fmt(d.cost) + (obj === 'time' ? ' min' : ' km'); verify.textContent = ok ? 'PASS ✓' : 'MISMATCH'; verify.style.color = ok ? '#73e2a6' : '#ff7882'; count.textContent = n + ' vertices'; weight.textContent = obj === 'time' ? 'Travel time' : 'Distance'; status.textContent = ok ? 'Route calculated — CCH matches Dijkstra.' : 'Route calculated — verification mismatch.'; if (r.path) { for (let i = 1; i < r.path.length; i++) { let a = V[r.path[i - 1]], b = V[r.path[i]]; L.polyline([[a[1], a[2]], [b[1], b[2]]], { color: '#4de1d2', weight: 7, opacity: .95 }).addTo(routeLines) } map.fitBounds(r.path.map(i => [V[i][1], V[i][2]]), { padding: [35, 35] }) } }
+        function pathDistance(p) { if (!p) return 0; let sum = 0; for (let i = 1; i < p.length; i++) { let e = E.find(e => e[0] === p[i - 1] && e[1] === p[i]); if (e) sum += e[2] } return sum } function tests() { let fails = 0, total = 0, obj = objective.value, t = +traffic.value; M = customize(obj, t); for (let s = 0; s < n; s++)for (let v = 0; v < n; v++)if (s !== v) { let a = cch(s, v).cost, b = dij(s, v, obj, t).cost; total++; if (Math.abs(a - b) > 1e-7) fails++ } testresult.innerHTML = fails === 0 ? `<b style="color:#73e2a6">PASS</b> — ${total} ordered pairs match Dijkstra.` : `<b style="color:#ff7882">${fails} mismatches</b> across ${total} pairs.` }
+        V.forEach((v, i) => { src.add(new Option(v[0], i)); dst.add(new Option(v[0], i)) }); src.value = 0; dst.value = 9; H = prep(); draw(); count.textContent = n + ' vertices'; go.onclick = calculate; test.onclick = tests; traffic.oninput = () => tv.textContent = traffic.value + '%'; objective.onchange = () => weight.textContent = objective.value === 'time' ? 'Travel time' : 'Distance'; calculate();
+    </script>
+</body>
+
+</html>
